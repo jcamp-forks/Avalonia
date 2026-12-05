@@ -1,5 +1,6 @@
 #include "common.h"
 #include "automation.h"
+#include "automationchildren.h"
 #include "AvnAutomationNode.h"
 #include "AvnString.h"
 #include "INSWindowHolder.h"
@@ -19,10 +20,10 @@
     if (peer == nullptr)
         return nil;
     
-    auto instance = peer->GetNode();
+    ComPtr<IAvnAutomationNode> instance(peer->GetNode(), true);
     
     if (instance != nullptr)
-        return dynamic_cast<AvnAutomationNode*>(instance)->GetOwner();
+        return dynamic_cast<AvnAutomationNode*>(instance.getRaw())->GetOwner();
     
     if (peer->IsInteropPeer())
     {
@@ -31,7 +32,7 @@
     }
     else if (peer->IsRootProvider())
     {
-        auto window = peer->RootProvider_GetWindow();
+        ComPtr<IAvnWindowBase> window(peer->RootProvider_GetWindow(), true);
         
         if (window == nullptr)
         {
@@ -39,7 +40,7 @@
             return nil;
         }
         
-        auto holder = dynamic_cast<INSViewHolder*>(window);
+        auto holder = dynamic_cast<INSViewHolder*>(window.getRaw());
         auto view = holder->GetNSView();
         return (NSAccessibilityElement*)[view window];
     }
@@ -677,30 +678,16 @@
         _peer->SetFocus();
 }
 
++ (NSMutableArray*)childrenOfPeer:(IAvnAutomationPeer*)peer
+{
+    return CollectAccessibilityChildren<IAvnAutomationPeer>(peer->GetChildren(), [](IAvnAutomationPeer* child) {
+        return [AvnAccessibilityElement acquire:child];
+    });
+}
+
 - (void)recalculateChildren
 {
-    auto childPeers = _peer->GetChildren();
-    auto childCount = childPeers != nullptr ? childPeers->GetCount() : 0;
-
-    if (childCount > 0)
-    {
-        _children = [[NSMutableArray alloc] initWithCapacity:childCount];
-        
-        for (int i = 0; i < childCount; ++i)
-        {
-            IAvnAutomationPeer* child;
-            
-            if (childPeers->Get(i, &child) == S_OK)
-            {
-                id element = [AvnAccessibilityElement acquire:child];
-                [_children addObject:element];
-            }
-        }
-    }
-    else
-    {
-        _children = nil;
-    }
+    _children = [AvnAccessibilityElement childrenOfPeer:_peer];
 }
 
 @end

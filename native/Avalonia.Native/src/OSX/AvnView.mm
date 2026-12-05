@@ -1174,22 +1174,8 @@ static bool KeyboardInputSourceComposes(NSString* sourceId)
     {
         return;
     }
-    auto childPeers = peer->GetChildren();
-    auto childCount = childPeers != nullptr ? childPeers->GetCount() : 0;
-
-    if (childCount > 0)
-    {
-        for (int i = 0; i < childCount; ++i)
-        {
-            IAvnAutomationPeer* child;
-
-            if (childPeers->Get(i, &child) == S_OK)
-            {
-                id element = [AvnAccessibilityElement acquire:child];
-                [_accessibilityChildren addObject:element];
-            }
-        }
-    }
+    if (NSMutableArray* children = [AvnAccessibilityElement childrenOfPeer:peer])
+        _accessibilityChildren = children;
 }
 
 - (void) setText:(NSString *)text{

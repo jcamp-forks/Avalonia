@@ -7,6 +7,7 @@ NS_ASSUME_NONNULL_BEGIN
 class IAvnAutomationPeer;
 
 @interface AvnAccessibilityElement : NSAccessibilityElement <AvnAccessibility>
++ (NSMutableArray* _Nullable)childrenOfPeer:(IAvnAutomationPeer*)peer;
 + (id _Nullable) acquire:(IAvnAutomationPeer *) peer;
 @end
 
