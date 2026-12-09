@@ -30,6 +30,19 @@ int main()
 {
     @autoreleasepool
     {
+        Counted focused;
+        auto existingElement = [&](Counted* peer) -> id {
+            assert(peer == &focused && peer->refs == 2);
+            return @"existing element";
+        };
+        for (int i = 0; i < 100; ++i)
+        {
+            focused.AddRef(); // the owned reference returned on each lookup
+            assert(AcquireOwnedAccessibilityPeer(&focused, existingElement) != nil);
+            assert(focused.refs == 1);
+        }
+        assert(AcquireOwnedAccessibilityPeer(static_cast<Counted*>(nullptr), existingElement) == nil);
+
         PeerArray children;
         auto acquire = [&](Counted* peer) -> id {
             assert(children.refs == 2 && peer->refs == 2);

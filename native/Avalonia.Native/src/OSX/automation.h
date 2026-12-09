@@ -8,6 +8,7 @@ class IAvnAutomationPeer;
 
 @interface AvnAccessibilityElement : NSAccessibilityElement <AvnAccessibility>
 + (NSMutableArray* _Nullable)childrenOfPeer:(IAvnAutomationPeer*)peer;
++ (id _Nullable) acquireOwned:(IAvnAutomationPeer * _Nullable)peer;
 + (id _Nullable) acquire:(IAvnAutomationPeer *) peer;
 @end
 

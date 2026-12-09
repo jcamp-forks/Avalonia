@@ -1138,8 +1138,7 @@ static bool KeyboardInputSourceComposes(NSString* sourceId)
 
     auto clientPoint = [window convertPointFromScreen:point];
     auto localPoint = [self translateLocalPoint:ToAvnPoint(clientPoint)];
-    auto hit = peer->RootProvider_GetPeerFromPoint(localPoint);
-    return [AvnAccessibilityElement acquire:hit];
+    return [AvnAccessibilityElement acquireOwned:peer->RootProvider_GetPeerFromPoint(localPoint)];
 }
 
 - (void)raiseAccessibilityChildrenChanged

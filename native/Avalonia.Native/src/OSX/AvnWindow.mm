@@ -616,11 +616,7 @@
     if (automationPeer == nullptr || !automationPeer->IsRootProvider())
         return nil;
 
-    auto focusedPeer = automationPeer->RootProvider_GetFocus();
-    if (focusedPeer == nullptr)
-        return nil;
-
-    return [AvnAccessibilityElement acquire:focusedPeer];
+    return [AvnAccessibilityElement acquireOwned:automationPeer->RootProvider_GetFocus()];
 }
 
 - (NSString * _Nullable) accessibilityIdentifier
@@ -637,7 +633,7 @@
     auto parent = _parent.tryGet();
     if (parent && _automationPeer == nullptr)
     {
-        auto peer = parent->BaseEvents->GetAutomationPeer();
+        ComPtr<IAvnAutomationPeer> peer(parent->BaseEvents->GetAutomationPeer(), true);
         if (peer != nullptr)
         {
             _automationPeer = peer;

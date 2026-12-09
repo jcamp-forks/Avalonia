@@ -15,6 +15,14 @@
     NSArray<NSString*>* _attributeNames;
 }
 
+// MicroCom getters transfer a reference even when acquire: reuses an existing Cocoa element.
++ (id)acquireOwned:(IAvnAutomationPeer *)ownedPeer
+{
+    return AcquireOwnedAccessibilityPeer(ownedPeer, [](IAvnAutomationPeer* peer) {
+        return [AvnAccessibilityElement acquire:peer];
+    });
+}
+
 + (NSAccessibilityElement *)acquire:(IAvnAutomationPeer *)peer
 {
     if (peer == nullptr)
@@ -342,7 +350,7 @@
 
 - (id)accessibilityParent
 {
-    auto parentPeer = _peer->GetParent();
+    ComPtr<IAvnAutomationPeer> parentPeer(_peer->GetParent(), true);
 
     if (parentPeer == nullptr)
         return [NSApplication sharedApplication];
@@ -357,10 +365,10 @@
     // AvnView instead of the target AvnAccessibilityElement.
     if (parentPeer->IsRootProvider())
     {
-        auto window = parentPeer->RootProvider_GetWindow();
+        ComPtr<IAvnWindowBase> window(parentPeer->RootProvider_GetWindow(), true);
         if (window != nullptr)
         {
-            auto holder = dynamic_cast<INSViewHolder*>(window);
+            auto holder = dynamic_cast<INSViewHolder*>(window.getRaw());
             if (holder != nullptr)
                 return holder->GetNSView();
         }
@@ -371,28 +379,26 @@
 
 - (id)accessibilityTopLevelUIElement
 {
-    auto rootPeer = _peer->GetRootPeer();
-    return [AvnAccessibilityElement acquire:rootPeer];
+    return [AvnAccessibilityElement acquireOwned:_peer->GetRootPeer()];
 }
 
 - (id)accessibilityWindow
 {
-    auto rootPeer = _peer->GetVisualRoot();
-    return [AvnAccessibilityElement acquire:rootPeer];
+    return [AvnAccessibilityElement acquireOwned:_peer->GetVisualRoot()];
 }
 
 - (id)accessibilityHorizontalScrollBar
 {
     if (_peer == nullptr)
         return nil;
-    return [AvnAccessibilityElement acquire:_peer->ScrollProvider_GetHorizontalScrollBar()];
+    return [AvnAccessibilityElement acquireOwned:_peer->ScrollProvider_GetHorizontalScrollBar()];
 }
 
 - (id)accessibilityVerticalScrollBar
 {
     if (_peer == nullptr)
         return nil;
-    return [AvnAccessibilityElement acquire:_peer->ScrollProvider_GetVerticalScrollBar()];
+    return [AvnAccessibilityElement acquireOwned:_peer->ScrollProvider_GetVerticalScrollBar()];
 }
 
 - (BOOL)isAccessibilityExpanded
@@ -583,7 +589,7 @@
     That's exactly what the code below does (templated parent, else walk to the nearest exposed ancestor).
 	*/
 
-    id target = [AvnAccessibilityElement acquire:_peer->GetTemplatedParent()];
+    id target = [AvnAccessibilityElement acquireOwned:_peer->GetTemplatedParent()];
     if (target == nil)
         target = self;
     while ([target isKindOfClass:[AvnAccessibilityElement class]] && ![(AvnAccessibilityElement*)target isAccessibilityElement])
