@@ -10,7 +10,6 @@
 @implementation AvnAccessibilityElement
 {
     ComPtr<IAvnAutomationPeer> _peer;
-    AvnAutomationNode* _node;
     NSMutableArray* _children;
     NSArray<NSString*>* _attributeNames;
 }
@@ -30,8 +29,12 @@
     
     ComPtr<IAvnAutomationNode> instance(peer->GetNode(), true);
     
-    if (instance != nullptr)
-        return dynamic_cast<AvnAutomationNode*>(instance.getRaw())->GetOwner();
+    auto node = dynamic_cast<AvnAutomationNode*>(instance.getRaw());
+    if (node)
+    {
+        if (auto owner = node->GetOwner())
+            return (NSAccessibilityElement*)owner;
+    }
     
     if (peer->IsInteropPeer())
     {
@@ -54,24 +57,22 @@
     }
     else
     {
-        return [[AvnAccessibilityElement alloc] initWithPeer:peer];
+        return [[AvnAccessibilityElement alloc] initWithPeer:peer node:node];
     }
 }
 
-- (AvnAccessibilityElement *)initWithPeer:(IAvnAutomationPeer *)peer
+- (AvnAccessibilityElement *)initWithPeer:(IAvnAutomationPeer *)peer node:(AvnAutomationNode *)node
 {
     self = [super init];
     _peer = peer;
-    _node = new AvnAutomationNode(self);
-    _peer->SetNode(_node);
+    if (node)
+        node->SetOwner(self);
+    else
+    {
+        ComPtr<IAvnAutomationNode> created(new AvnAutomationNode(self), true);
+        _peer->SetNode(created);
+    }
     return self;
-}
-
-- (void)dealloc
-{
-    if (_node)
-        delete _node;
-    _node = nullptr;
 }
 
 - (NSString *)description
