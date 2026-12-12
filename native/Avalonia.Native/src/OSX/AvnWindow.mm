@@ -38,7 +38,6 @@
     bool _isTitlebarSession;
     AvnMenu* _menu;
     ComPtr<IAvnAutomationPeer> _automationPeer;
-    AvnAutomationNode* _automationNode;
 }
 
 -(AvnView* _Nullable) view
@@ -637,8 +636,8 @@
         if (peer != nullptr)
         {
             _automationPeer = peer;
-            _automationNode = new AvnAutomationNode(self);
-            _automationPeer->SetNode(_automationNode);
+            ComPtr<IAvnAutomationNode> node(new AvnAutomationNode(self), true);
+            _automationPeer->SetNode(node);
         }
     }
 
