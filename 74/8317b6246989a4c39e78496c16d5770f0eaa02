@@ -1,0 +1,21 @@
+native/Avalonia.Native/tests/automationnode.mm
+  s_39a534ffa60717::t_6b3bd8ee4abfda 1,3,5-41
+  s_39a534ffa60717::t_a3407d2522e934 4
+  s_39a534ffa60717::t_20c17766dae5c5 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "748317b6246989a4c39e78496c16d5770f0eaa02",
+  "prompts": {},
+  "sessions": {
+    "s_39a534ffa60717": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a19231-69fb-79d1-8545-fbf1d4a89679",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "John Campion Jr <john@brightshore.io>"
+    }
+  }
+}
