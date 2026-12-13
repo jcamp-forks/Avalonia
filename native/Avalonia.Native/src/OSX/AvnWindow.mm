@@ -636,8 +636,14 @@
         if (peer != nullptr)
         {
             _automationPeer = peer;
-            ComPtr<IAvnAutomationNode> node(new AvnAutomationNode(self), true);
-            _automationPeer->SetNode(node);
+            ComPtr<IAvnAutomationNode> existing(peer->GetNode(), true);
+            if (existing)
+                dynamic_cast<AvnAutomationNode*>(existing.getRaw())->SetOwner(self);
+            else
+            {
+                ComPtr<IAvnAutomationNode> node(new AvnAutomationNode(self), true);
+                peer->SetNode(node);
+            }
         }
     }
 

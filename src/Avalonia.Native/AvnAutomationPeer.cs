@@ -9,6 +9,7 @@ using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Controls.Automation.Peers;
 using Avalonia.Native.Interop;
+using MicroCom.Runtime;
 
 namespace Avalonia.Native
 {
@@ -77,7 +78,9 @@ namespace Avalonia.Native
         {
             if (Node is not null)
                 throw new InvalidOperationException("The AvnAutomationPeer already has a node.");
-            Node = node;
+            // SetNode's callback argument borrows the caller's COM reference. GetNode and
+            // later accessibility notifications need one that survives the callback.
+            Node = node.CloneReference();
         }
 
         public int IsInteropPeer() => (_inner is InteropAutomationPeer).AsComBool();
