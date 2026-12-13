@@ -1,0 +1,17 @@
+native/Avalonia.Native/tests/PeerLifetime/probe.mm
+  ai_agent 1-34
+native/Avalonia.Native/tests/PeerLifetime/PeerLifetime.csproj
+  ai_agent 1-14
+native/Avalonia.Native/tests/PeerLifetime/Program.cs
+  ai_agent 1-44
+native/Avalonia.Native/src/OSX/AvnWindow.mm
+  ai_agent 639-646
+src/Avalonia.Native/AvnAutomationPeer.cs
+  ai_agent 12,81-83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "6f9523df04ac7bc62f54efa834526b790f9bc01b",
+  "prompts": {}
+}
